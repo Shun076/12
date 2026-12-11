@@ -298,7 +298,8 @@ class MainActivity : ComponentActivity() {
             if (line.isEmpty()) listOf("") else line.chunked(maxChars)
         }.ifEmpty { listOf("(empty print job)") }
 
-        PdfDocument().use { document ->
+        val document = PdfDocument()
+        try {
             var pageNumber = 1
             var page = document.startPage(
                 PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
@@ -318,6 +319,8 @@ class MainActivity : ComponentActivity() {
             }
             document.finishPage(page)
             FileOutputStream(file).use(document::writeTo)
+        } finally {
+            document.close()
         }
     }
 
